@@ -1,27 +1,65 @@
-# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+# Declarative Automation Bundle configuration
+# https://docs.databricks.com/en/dev-tools/bundles/settings.html
+
 bundle:
   name: "orders_ingestion_autoloader"
 
+# Include resource configuration files
 include:
   - resources/*.yml
   - resources/*/*.yml
 
+# Declare reusable variables
+variables:
+  catalog:
+    description: Destination Unity Catalog catalog
+
+  schema:
+    description: Destination schema
+
+  vol:
+    description: Auto Loader state volume
+
+  table:
+    description: Destination Delta table
+
+# Environment-specific configurations
 targets:
-  # The 'dev' target, for development purposes. This target is the default.
+
+  # Development environment
   dev:
     mode: development
     default: true
+
     workspace:
       host: https://dbc-d2bedcca-c55c.cloud.databricks.com
 
-  # The 'prod' target, used for production deployment.
+    variables:
+      catalog: dev_catalog
+      schema: dev_orders
+      vol: state
+      table: orders
+
+  # Production environment
   prod:
     mode: production
+
     workspace:
       host: https://dbc-d2bedcca-c55c.cloud.databricks.com
-      # We always use /Users/shakib.polock2022@gmail.com for all resources to make sure we only have a single copy.
+
+      # Stable deployment path to avoid duplicate deployments
       root_path: /Users/shakib.polock2022@gmail.com/.bundle/${bundle.name}/${bundle.target}
+
+    # Production deployment branch
+    git:
+      branch: main
+
+    # Production job execution identity
     run_as:
-      # This runs as shakib.polock2022@gmail.com in production. We could also use a service principal here,
-      # see https://docs.databricks.com/dev-tools/bundles/permissions.html.
       user_name: shakib.polock2022@gmail.com
+
+    variables:
+      catalog: prod_catalog
+      schema: bronze_orders
+      vol: state
+      table: orders

@@ -1,0 +1,44 @@
+resources:
+  jobs:
+    orders_ingestion_job:
+
+      # Job name displayed in Databricks
+      name: orders_ingestion_${bundle.target}
+
+      # Prevent simultaneous runs sharing the same checkpoint
+      max_concurrent_runs: 1
+
+      tasks:
+        - task_key: ingest_orders
+
+          # Execute the Python ingestion script
+          spark_python_task:
+            python_file: ../src/al_ingest_orders.py
+
+            # Pass environment-specific arguments to Python
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--vol"
+              - "${var.vol}"
+              - "--table"
+              - "${var.table}"
+
+          # Reference the serverless environment
+          environment_key: default
+
+          # Retry configuration
+          max_retries: 2
+          min_retry_interval_millis: 30000
+
+      # Serverless compute configuration
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+      trigger:
+        file_arrival:
+          url: /Volumes/db_playlist/data/raw_orders/
+        pause_status: UNPAUSED
