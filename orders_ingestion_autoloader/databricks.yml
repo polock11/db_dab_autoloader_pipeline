@@ -1,0 +1,65 @@
+# Declarative Automation Bundle configuration
+# https://docs.databricks.com/en/dev-tools/bundles/settings.html
+
+bundle:
+  name: "orders_ingestion_autoloader"
+
+# Include resource configuration files
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+# Declare reusable variables
+variables:
+  catalog:
+    description: Destination Unity Catalog catalog
+
+  schema:
+    description: Destination schema
+
+  vol:
+    description: Auto Loader state volume
+
+  table:
+    description: Destination Delta table
+
+# Environment-specific configurations
+targets:
+
+  # Development environment
+  dev:
+    mode: development
+    default: true
+
+    workspace:
+      host: https://dbc-d2bedcca-c55c.cloud.databricks.com
+
+    variables:
+      catalog: dev_catalog
+      schema: dev_orders
+      vol: state
+      table: orders
+
+  # Production environment
+  prod:
+    mode: production
+
+    workspace:
+      host: https://dbc-d2bedcca-c55c.cloud.databricks.com
+
+      # Stable deployment path to avoid duplicate deployments
+      root_path: /Users/shakib.polock2022@gmail.com/.bundle/${bundle.name}/${bundle.target}
+
+    # Production deployment branch
+    git:
+      branch: main
+
+    # Production job execution identity
+    run_as:
+      user_name: shakib.polock2022@gmail.com
+
+    variables:
+      catalog: prod_catalog
+      schema: bronze_orders
+      vol: state
+      table: orders
