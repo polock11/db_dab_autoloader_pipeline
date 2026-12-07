@@ -1,15 +1,12 @@
 # Declarative Automation Bundle configuration
-# https://docs.databricks.com/en/dev-tools/bundles/settings.html
 
 bundle:
   name: "orders_ingestion_autoloader"
 
-# Include resource configuration files
 include:
   - resources/*.yml
   - resources/*/*.yml
 
-# Declare reusable variables
 variables:
   catalog:
     description: Destination Unity Catalog catalog
@@ -23,13 +20,16 @@ variables:
   table:
     description: Destination Delta table
 
-# Environment-specific configurations
 targets:
 
   # Development environment
   dev:
     mode: development
     default: true
+
+    # Custom naming convention
+    presets:
+      name_prefix: "dev_${workspace.current_user.short_name}_"
 
     workspace:
       host: https://dbc-d2bedcca-c55c.cloud.databricks.com
@@ -44,17 +44,17 @@ targets:
   prod:
     mode: production
 
+    # Custom naming convention
+    presets:
+      name_prefix: "prod_"
+
     workspace:
       host: https://dbc-d2bedcca-c55c.cloud.databricks.com
-
-      # Stable deployment path to avoid duplicate deployments
       root_path: /Users/shakib.polock2022@gmail.com/.bundle/${bundle.name}/${bundle.target}
 
-    # Production deployment branch
     git:
       branch: main
 
-    # Production job execution identity
     run_as:
       user_name: shakib.polock2022@gmail.com
 
