@@ -3,7 +3,7 @@ resources:
     orders_ingestion_job:
 
       # Job name displayed in Databricks
-      name: orders_ingestion_${bundle.target}
+      name: orders_ingestion
 
       # Prevent simultaneous runs sharing the same checkpoint
       max_concurrent_runs: 1
